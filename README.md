@@ -223,6 +223,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ##  Author
 
-- 👨‍💻 [Prudhvi-232](https://github.com/chandra-011220)
+- 👨‍💻 [chandra-011220](https://github.com/chandra-011220)
 
 ---
