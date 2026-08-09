@@ -140,7 +140,7 @@ Introducing a cutting-edge medical diagnostic website that harnesses the power o
 #### 1️⃣ **Clone the repository**
 
 ```bash
-git clone https://github.com/Prudhvi-232/SmartClinic.git
+git clone https://github.com/chandra-011220/SmartClinic.git
 cd SmartClinic
 ```
 
