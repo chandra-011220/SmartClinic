@@ -1,6 +1,7 @@
-const generateOTP=()=> {
-    var minm = 100000;
-    var maxm = 999999;
-    return Math.floor(Math.random() * (maxm - minm + 1)) + minm;
-}
-module.exports=generateOTP;
+const crypto = require("crypto");
+
+const generateOTP = () => {
+	return crypto.randomInt(100000, 1000000);
+};
+
+module.exports = generateOTP;

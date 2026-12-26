@@ -4,7 +4,7 @@ const User = require('../Models/userModel');
 const Cryption = require('../utils/Cryption');
 const SendMail=require('../utils/SendMail');
 const dotenv = require("dotenv");
-dotenv.config({ path: "./config.env" });
+dotenv.config();
 
 
 exports.SendMessage=catchAsync(async(req,res)=>{

@@ -1,19 +1,26 @@
 # SmartClinic 🏥
 
-Introducing a cutting-edge medical diagnostic website that harnesses the power of technology to revolutionize healthcare. This innovative platform seamlessly blends a user-friendly React frontend with the robust capabilities of Express.js on the backend to provide you with accurate disease predictions based on your medical reports using 5 specialized machine learning models.
+A full-stack preliminary health screening and nearby hospital finder built with **React**, **Tailwind CSS**, **Express.js**, **MongoDB**, and **Python Flask**. Users can enter clinical report parameters or upload chest X-rays for preliminary ML-based risk screening across 5 conditions, record voice symptom notes, and locate nearby hospitals via the Google Places API.
+
+> **Disclaimer:** SmartClinic is an educational preliminary screening tool — not a substitute for professional medical advice or diagnosis.
+
+---
+
+### Setup & Demo
+> Previously deployed on Vercel and Render (currently offline to avoid idle server and API billing costs). See **Getting Started** below to run locally.
 
 ---
 
 ## 🌟 Features
 
-### 🤖 ML-Based Medical Diagnoses
+### 🤖 ML-Based Preliminary Screening
 
-> **5 Specialized Machine Learning Models** for accurate disease predictions:
-> - 🩺 **Diabetes prediction**
-> - 🎗️ **Breast Cancer detection**
-> - 🦠 **COVID-19 screening**
-> - 🫁 **Pneumonia diagnosis**
-> - 🔬 **Thyroid evaluation**
+> **5 Pre-Trained Machine Learning / Deep Learning Models:**
+> - 🩺 **Diabetes risk screening** (`LogisticRegression`)
+> - 🎗️ **Breast Cancer screening** (linear `SVC`, binary output)
+> - 🦠 **COVID-19 X-ray screening** (Keras CNN, `.h5`)
+> - 🫁 **Pneumonia X-ray screening** (Keras CNN, `.pkl`)
+> - 🔬 **Thyroid risk screening** (`LogisticRegression`)
 
 ---
 
@@ -23,21 +30,22 @@ Introducing a cutting-edge medical diagnostic website that harnesses the power o
 <tr>
 <td width="50%">
 
-### 🩺 Medical Symptom Assessment
-- Input symptoms, medical history, and test results for disease identification
-- Get preliminary assessments quickly for better health understanding
+### 🩺 Preliminary Risk Screening
+- Enter clinical lab parameters or upload a chest X-ray image
+- Receive immediate model output with clear medical disclaimers
 
-### 🌐 Remote Healthcare
-- Access guidance when healthcare professionals aren't readily available
-- Receive lifestyle and treatment recommendations for chronic conditions
+### 🏥 Nearby Hospital Finder
+- Uses browser geolocation and the **Google Places API** (proxied server-side)
+- Shows ratings, phone numbers, websites, and Google Maps directions
 
 </td>
 <td width="50%">
 
-### 📊 Research & Data Collection
-- Contribute to medical research and health trend identification
+### 🎙️ Voice Symptom Notes
+- Record short audio notes stored in **MongoDB GridFS**
+- Supports HTTP `206` Range streaming for smooth playback
 
-### 🕒 24/7 Accessibility
+### 🕒 Web Accessibility
 - Access from anywhere with internet connection at any time
 
 </td>
@@ -155,39 +163,48 @@ npm install
 npm start
 ```
 
-#### 4️⃣ **Python Dependencies (for ML models)**
+#### 4️⃣ **Python ML Service (Port `5001`)**
 
 ```bash
-pip install flask flask-cors numpy opencv-python tensorflow scikit-learn joblib
+cd server
+python -m venv .venv
+.\.venv\Scripts\activate   # On macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
 ```
 
 #### 5️⃣ **Environment Configuration**
 
-Create a `.env` file in the server directory:
+Create a `.env` file in the `server/` directory (see `server/.env.example`):
 
 ```env
 DATABASE=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
-EMAIL_USER=your_email
-EMAIL_PASS=your_email_password
+JWT_EXPIRES_IN=7d
+KEY=your_64_hex_char_aes_key
+IV=your_32_hex_char_aes_iv
+GOOGLE_MAPS_API_KEY=your_google_maps_api_key
+USER_EMAIL=your_email
+PASS=your_email_app_password
 PORT=5000
 ```
 
 #### 6️⃣ **Access the application**
 - 🌐 Frontend: <http://localhost:5173>
-- 🔗 Backend API: <http://localhost:5000>
+- 🔗 Express Backend API: <http://localhost:5000>
+- 🤖 Flask ML API: <http://localhost:5001> (`GET /health`)
 
 ---
 
 ## 🤖 Machine Learning Models
 
-| Model | File | Purpose |
-|-------|------|---------|
-| 🩺 **Diabetes Model** | `diabetes.pkl` | Predicts diabetes risk based on health parameters |
-| 🎗️ **Breast Cancer Model** | `Breast_Cancer_Model.pkl` | Detects breast cancer from medical data |
-| 🦠 **COVID-19 Model** | `Covid2.h5` | Screens for COVID-19 using image analysis |
-| 🫁 **Pneumonia Model** | `pneumonia_model.pkl` | Diagnoses pneumonia from chest X-rays |
-| 🔬 **Thyroid Model** | `thyroid_model.pkl` | Evaluates thyroid function |
+| Model | File | Algorithm / Notes |
+|-------|------|-------------------|
+| 🩺 **Diabetes Model** | `diabetes.pkl` | `scikit-learn` Logistic Regression (8 features) |
+| 🎗️ **Breast Cancer Model** | `Breast_Cancer_Model.pkl` | `scikit-learn` linear SVC (`probability=False`, 18 features) |
+| 🦠 **COVID-19 Model** | `Covid2.h5` | TensorFlow/Keras CNN (`64×64` X-ray input) |
+| 🫁 **Pneumonia Model** | `pneumonia_model.pkl` | TensorFlow/Keras CNN (`150×150` X-ray input) |
+| 🔬 **Thyroid Model** | `thyroid_model.pkl` | `scikit-learn` Logistic Regression (11 features) |
 
 ---
 

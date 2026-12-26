@@ -13,7 +13,7 @@ const PageNotFound = () => {
 		<section className="flex flex-col items-center justify-center min-h-screen bg-gray-50 text-center px-4 py-12">
 			<div className="max-w-md w-full">
 				<img
-					src="assets/undraw_page_not_found_re_e9o6.svg"
+					src="/assets/undraw_page_not_found_re_e9o6.svg"
 					alt="Page Not Found"
 					className="w-full max-w-xs mx-auto mb-8"
 				/>

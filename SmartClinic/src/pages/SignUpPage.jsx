@@ -37,7 +37,10 @@ const SignUpPage = () => {
 					data.data.encryptedData
 				);
 				sessionStorage.setItem("email", data.email);
-				sessionStorage.setItem("name", data.name);
+				sessionStorage.setItem(
+					"name",
+					data.name || data.data?.user?.name || ""
+				);
 
 				toast.success("Signup successful!");
 				setTimeout(() => navigate("/"), 1000);

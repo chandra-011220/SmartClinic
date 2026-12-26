@@ -5,11 +5,49 @@ const AppError=require('./../utils/appError');
 const Cryption=require('../utils/Cryption');
 
 
-const signToken=id=>{
-    return jwt.sign({id},process.env.JWT_SECRET,{
-        expiresIn:process.env.JWT_EXPIRES_IN
+const signToken = (id, role) => {
+    return jwt.sign({ id, role }, process.env.JWT_SECRET, {
+        expiresIn: process.env.JWT_EXPIRES_IN || '7d'
     });
-}
+};
+
+exports.protect = catchAsync(async (req, res, next) => {
+    let token;
+    if (
+        req.headers.authorization &&
+        req.headers.authorization.startsWith('Bearer ')
+    ) {
+        token = req.headers.authorization.split(' ')[1];
+    }
+
+    if (!token) {
+        return next(new AppError('Authentication required. Please log in.', 401));
+    }
+
+    let decoded;
+    try {
+        decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (err) {
+        return next(new AppError('Invalid or expired token. Please log in again.', 401));
+    }
+
+    const currentUser = await User.findById(decoded.id);
+    if (!currentUser) {
+        return next(new AppError('The user belonging to this token no longer exists.', 401));
+    }
+
+    req.user = currentUser;
+    next();
+});
+
+exports.restrictTo = (...roles) => {
+    return (req, res, next) => {
+        if (!req.user || !roles.includes(req.user.role)) {
+            return next(new AppError('You do not have permission to perform this action.', 403));
+        }
+        next();
+    };
+};
 
 
 exports.signup=catchAsync(async(req,res,next)=>{
@@ -29,18 +67,20 @@ exports.signup=catchAsync(async(req,res,next)=>{
     });
 
 
-    const token=signToken(newUser._id);
-    const {iv,encryptedData}= Cryption.encrypt(newUser._id.toString());
+    const token = signToken(newUser._id, newUser.role);
+    const { encryptedData } = Cryption.encrypt(newUser._id.toString());
 
     res.status(201).json({
         status: 'success',
         token,
-        data:{
-            user:newUser,
-            "encryptedData":  encryptedData
+        role: newUser.role,
+        name: newUser.name,
+        data: {
+            user: newUser,
+            encryptedData
         },
         email
-    })
+    });
 })
 
 exports.login = catchAsync(async (req, res, next) => {
@@ -56,16 +96,15 @@ exports.login = catchAsync(async (req, res, next) => {
         return next(new AppError('Incorrect email or password', 401));
     }
 
-    console.log(user);
     const name = user.name;
-    console.log(name);
-    const token = signToken(user._id);
-    const {iv,encryptedData}= Cryption.encrypt(user._id.toString());
+    const token = signToken(user._id, user.role);
+    const { encryptedData } = Cryption.encrypt(user._id.toString());
     res.status(200).json({
         status: 'success',
         token,
+        role: user.role,
         data: {
-        "encryptedData":  encryptedData 
+            encryptedData
         },
         email,
         name

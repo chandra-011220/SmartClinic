@@ -9,19 +9,24 @@ const DoctorCard = (props) => {
 		navigate("/login");
 	}, [navigate]);
 	const jwt = sessionStorage.getItem("jwt");
-	const [direction, setDirection] = useState(false);
 	const [imgError, setImgError] = useState(false);
 	const [imgLoaded, setImgLoaded] = useState(false);
 
-	const handleGoToHospital = useCallback(() => {
-		if (jwt) {
-			setDirection(true);
-		} else {
-			navigateToLogin();
-			toast.error("Please login to use all the functions!!");
-			setDirection(false);
-		}
-	}, [jwt, navigateToLogin]);
+	const handleProtectedLink = useCallback(
+		(e, url) => {
+			if (!jwt) {
+				e.preventDefault();
+				toast.error("Please login to use all the functions!!");
+				navigateToLogin();
+				return;
+			}
+			if (!url || url === "None" || url === "#") {
+				e.preventDefault();
+				toast.info("Link not available for this hospital.");
+			}
+		},
+		[jwt, navigateToLogin]
+	);
 
 	return (
 		<div className="mb-[30px] w-[408px] mx-auto">
@@ -55,18 +60,23 @@ const DoctorCard = (props) => {
 						<h3 className="text-[18px] font-semibold flex-1 pr-[10px] leading-tight">
 							{props.name}
 						</h3>
-						<button
-							onClick={handleGoToHospital}
+						<a
+							href={
+								jwt && props.website && props.website !== "None"
+									? props.website
+									: "#"
+							}
+							target="_blank"
+							rel="noopener noreferrer"
+							onClick={(e) => handleProtectedLink(e, props.website)}
 							className="hover:bg-[#008A94] p-2 rounded transition-colors duration-200"
 						>
-							<a href={direction && props.website} className="">
-								<img
-									src="assets/hospital_web.svg"
-									alt="Website"
-									className="w-[20px] h-[20px]"
-								/>
-							</a>
-						</button>
+							<img
+								src="assets/hospital_web.svg"
+								alt="Website"
+								className="w-[20px] h-[20px]"
+							/>
+						</a>
 					</div>
 					<div className="flex justify-between items-center mx-[15px] pb-[10px]">
 						<p className="text-[16px]">
@@ -86,16 +96,15 @@ const DoctorCard = (props) => {
 					</div>
 					<div className="text-center bg-[#008A94] text-[#FFFFFF] font-bold border-t-[1px] border-[#006B75]">
 						<a
-							href={direction && props.directions}
+							href={jwt ? props.directions : "#"}
 							target="_blank"
 							rel="noopener noreferrer"
+							onClick={(e) =>
+								handleProtectedLink(e, props.directions)
+							}
+							className="block text-[16px] font-semibold py-[12px] w-full hover:bg-[#006B75] transition-colors duration-200"
 						>
-							<button
-								className="text-[16px] font-semibold py-[12px] w-full hover:bg-[#006B75] transition-colors duration-200"
-								onClick={handleGoToHospital}
-							>
-								Go To Hospital
-							</button>
+							Go To Hospital
 						</a>
 					</div>
 				</div>

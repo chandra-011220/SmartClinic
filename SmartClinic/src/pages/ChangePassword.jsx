@@ -3,7 +3,7 @@ import { ToastContainer, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
 const ChangePassword = () => {
-	const API_BASE = import.meta.env.VITE_API_URL;
+	const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 	
 	const encryptedData = sessionStorage.getItem("encryptedData");
 	const navigate = useNavigate();
@@ -28,16 +28,20 @@ const ChangePassword = () => {
 		e.preventDefault();
 		if (password !== passwordConfirm) {
 			toast.error("Passwords do not match!");
-			// return;
+			return;
 		}
 		// This is to prevent unnecessary API calls
 		try {
 			// PATCH method is standard HTTP method for making partial updates to a resource. we r only updating the user's password, not the entire user object.
 	
+			const token =
+				sessionStorage.getItem("resetToken") ||
+				sessionStorage.getItem("jwt");
 			const response = await fetch(`${API_BASE}/${encryptedData}`, {
 				method: "PATCH",
 				headers: {
 					"Content-Type": "application/json",
+					...(token ? { Authorization: `Bearer ${token}` } : {}),
 				},
 				body: JSON.stringify({
 					password: password,
@@ -50,8 +54,9 @@ const ChangePassword = () => {
 				toast.success(
 					"password successfully changed!!\n login to continue!!"
 				);
-				sessionStorage.clear("encryptedData");
-				sessionStorage.clear("jwt");
+				sessionStorage.removeItem("encryptedData");
+				sessionStorage.removeItem("resetToken");
+				sessionStorage.removeItem("jwt");
 			}
 			if (!response.ok) {
 				console.log("The status code :", response.status);

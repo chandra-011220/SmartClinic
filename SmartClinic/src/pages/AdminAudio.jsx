@@ -1,26 +1,28 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 
 const AdminAudio = () => {
 	const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+	const navigate = useNavigate();
 
 	const [audios, setAudios] = useState([]);
 
 	useEffect(() => {
 		const fetchAudios = async () => {
 			try {
-				console.log("Fetching audios...");
-				console.log("line 12...");
-				const res = await axios.get(`${API_BASE}/audios`);
-				console.log("Fetched audios line 4:", res.data);
+				const token = sessionStorage.getItem("jwt");
+				const res = await axios.get(`${API_BASE}/audios`, {
+					headers: token ? { Authorization: `Bearer ${token}` } : {},
+				});
 				if (Array.isArray(res.data)) {
 					setAudios(res.data);
 				} else {
 					setAudios([]);
 				}
 			} catch (error) {
-				console.error("Error fetching audios line 21:", error);
+				console.error("Error fetching audios:", error);
 				setAudios([]);
 			}
 		};
@@ -59,9 +61,7 @@ const AdminAudio = () => {
 					Audio Records
 				</motion.h1>
 				<button
-					onClick={() => {
-						window.location.href = "/admin-audio-filter";
-					}}
+					onClick={() => navigate("/admin-audio-filter")}
 					className="inline-flex items-center gap-2 bg-[#00A0AA] hover:bg-[#008893] text-white font-medium py-2.5 px-5 rounded-lg shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A0AA] focus-visible:ring-offset-2 transition"
 				>
 					<i

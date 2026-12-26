@@ -146,69 +146,13 @@ const Doctors = () => {
 			phoneNumber: "0522-4515000",
 		},
 		{
-			name: "Fortis Hospital Lucknow",
-			rating: "4.4",
-			fullAddress:
-				"B-2, Sec-B, Pocket-B, Vasant Kunj, New Delhi - 110070",
-			imageSrc: `https://lh5.googleusercontent.com/p/AF1QipNGHKN8x9_uXZBvHJ7wSGH-vNz2tL4kQz7pYRTL=w408-h306-k-no`,
-			website: `https://www.fortishealthcare.com/`,
-			directions: `https://www.google.com/maps/place/Fortis+Hospital/@26.8456789,81.0123456,15z/data=!4m5!3m4!1s0x0:0x0!8m2!3d26.8456789!4d81.0123456`,
-			phoneNumber: "0522-6784567",
-		},
-		{
-			name: "Medanta The Medicity",
-			rating: "4.5",
-			fullAddress:
-				"Sector 38, Gurgaon, Haryana - 122001 (Branch coming to Lucknow)",
-			imageSrc: `https://lh5.googleusercontent.com/p/AF1QipO9K2L5mN3P4qR6sT7uV8wX9yZ0aB1cD2eF3gH=w408-h306-k-no`,
-			website: `https://www.medanta.org/`,
-			directions: `https://www.google.com/maps/place/Medanta+Hospital/@26.8567890,81.0234567,15z/data=!4m5!3m4!1s0x0:0x0!8m2!3d26.8567890!4d81.0234567`,
-			phoneNumber: "0124-4141414",
-		},
-		{
-			name: "King George's Medical University",
-			rating: "4.1",
-			fullAddress: "Chowk, Lucknow, Uttar Pradesh 226003",
-			imageSrc: `https://lh5.googleusercontent.com/p/AF1QipPqR8sT9uV0wX1yZ2aB3cD4eF5gH6iJ7kL8mN9=w408-h306-k-no`,
-			website: `https://www.kgmcindia.edu/`,
-			directions: `https://www.google.com/maps/place/King+George's+Medical+University/@26.8678901,81.0345678,15z/data=!4m5!3m4!1s0x0:0x0!8m2!3d26.8678901!4d81.0345678`,
-			phoneNumber: "0522-2257540",
-		},
-		{
-			name: "Sanjay Gandhi Postgraduate Institute",
-			rating: "4.7",
-			fullAddress: "Raebareli Road, Lucknow, Uttar Pradesh 226014",
-			imageSrc: `https://lh5.googleusercontent.com/p/AF1QipQrS9tU0vW1xY2zA3bC4dE5fF6gH7iJ8kL9mN0=w408-h306-k-no`,
-			website: `https://www.sgpgi.ac.in/`,
-			directions: `https://www.google.com/maps/place/SGPGI/@26.8789012,81.0456789,15z/data=!4m5!3m4!1s0x0:0x0!8m2!3d26.8789012!4d81.0456789`,
-			phoneNumber: "0522-2494401",
-		},
-		{
-			name: "Vivekananda Polyclinic",
-			rating: "4.0",
-			fullAddress: "Vivekanand Puri, Lucknow, Uttar Pradesh 226007",
-			imageSrc: `https://lh5.googleusercontent.com/p/AF1QipRsT0uV1wX2yZ3aB4cD5eF6gH7iJ8kL9mN0oP1=w408-h306-k-no`,
-			website: `None`,
-			directions: `https://www.google.com/maps/place/Vivekananda+Polyclinic/@26.8890123,81.0567890,15z/data=!4m5!3m4!1s0x0:0x0!8m2!3d26.8890123!4d81.0567890`,
-			phoneNumber: "0522-2345678",
-		},
-		{
-			name: "Chandan Hospital",
-			rating: "3.9",
-			fullAddress: "Faizabad Road, Lucknow, Uttar Pradesh 226016",
-			imageSrc: `https://lh5.googleusercontent.com/p/AF1QipStU1vW2xY3zA4bC5dE6fF7gH8iJ9kL0mN1oP2=w408-h306-k-no`,
-			website: `https://www.chandanhospital.com/`,
-			directions: `https://www.google.com/maps/place/Chandan+Hospital/@26.9001234,81.0678901,15z/data=!4m5!3m4!1s0x0:0x0!8m2!3d26.9001234!4d81.0678901`,
-			phoneNumber: "0522-3456789",
-		},
-		{
 			name: "Sahara Hospital",
 			rating: "4.1",
 			fullAddress:
 				"Viraj Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010",
 			imageSrc: `https://lh5.googleusercontent.com/p/AF1QipTuV2wX3yZ4aB5cD6eF7gH8iJ9kL0mN1oP2qR3=w408-h306-k-no`,
 			website: `https://www.saharahospital.com/`,
-			directions: `https://www.google.com/maps/place/Sahara+Hospital/@26.9112345,81.0789012,15z/data=!4m5!3m4!1s0x0:0x0!8m2!3d26.9112345!4d81.0789012`,
+			directions: `https://www.google.com/maps/search/?api=1&query=Sahara+Hospital+Lucknow`,
 			phoneNumber: "0522-4567890",
 		},
 	]);
@@ -316,9 +260,11 @@ const Doctors = () => {
 							name: h.name,
 							rating: h.rating ? String(h.rating) : "N/A",
 							fullAddress: h.address || h.vicinity || "Nearby",
-							imageSrc:
-								h.photoUrl ||
-								"/assets/hospital_placeholder.svg",
+							imageSrc: h.photoUrl
+								? h.photoUrl.startsWith("/")
+									? `${base}${h.photoUrl}`
+									: h.photoUrl
+								: "/assets/hospital_placeholder.svg",
 							website: h.website || "None",
 							directions: h.location
 								? `https://www.google.com/maps/search/?api=1&query=${h.location.lat},${h.location.lng}`
@@ -444,10 +390,11 @@ const Doctors = () => {
 						{/* Bottom spacing and info */}
 						<div className="mt-12 text-center">
 							<p className="text-sm text-gray-500 max-w-2xl mx-auto">
-								All hospital information is regularly updated.
-								For emergencies, please call your local
-								emergency services. Hospital ratings are based
-								on patient reviews and facility assessments.
+								Live nearby results are powered by the Google
+								Places API when location access is granted;
+								otherwise a fallback Lucknow directory is shown.
+								For emergencies, call your local emergency
+								services.
 							</p>
 						</div>
 					</div>

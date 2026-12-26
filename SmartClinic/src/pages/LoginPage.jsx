@@ -31,19 +31,14 @@ const LoginPage = () => {
 				sessionStorage.setItem("email", data.email || email);
 				sessionStorage.setItem("name", data.name || "");
 
-				// Determine admin based on email (simple whitelist logic)
-				const adminWhitelist = [
-					"prudhvitaduvai@gmail.com",
-					"siddharth2304p@gmail.com",
-				];
-				const isAdmin = adminWhitelist.includes(email.toLowerCase());
+				// Read role from backend JWT/login response (authoritative)
+				const userRole = (data.role || "user").toLowerCase();
+				const isAdmin = userRole === "admin";
 
-				// Store role + legacy flag the navbar can read everywhere
+				sessionStorage.setItem("role", userRole);
 				if (isAdmin) {
-					sessionStorage.setItem("role", "admin");
 					sessionStorage.setItem("admin_users", "true");
 				} else {
-					sessionStorage.setItem("role", "user");
 					sessionStorage.removeItem("admin_users");
 				}
 

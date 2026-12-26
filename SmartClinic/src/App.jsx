@@ -26,6 +26,8 @@ function App() {
 	const ConnectWithUsSection = useRef(null);
 	const FooterSection = useRef(null);
 	const jwt = sessionStorage.getItem("jwt");
+	const role = sessionStorage.getItem("role");
+	const isAdmin = Boolean(jwt && role && role.toLowerCase() === "admin");
 	const encryptedData = sessionStorage.getItem("encryptedData");
 
 	// Ask for location access on initial load (only if not already stored)
@@ -117,13 +119,15 @@ function App() {
 				)}
 
 				<Route path="*" element={<PageNotFound />} />
-				<Route path="/admin-dashboard" element={<Admin />} />
-				<Route path="/admin-users" element={<AdminUser />} />
-				<Route path="/admin-audio" element={<AdminAudio />} />
-				<Route
-					path="/admin-audio-filter"
-					element={<AdminAudioFilter />}
-				/>
+				{isAdmin && <Route path="/admin-dashboard" element={<Admin />} />}
+				{isAdmin && <Route path="/admin-users" element={<AdminUser />} />}
+				{isAdmin && <Route path="/admin-audio" element={<AdminAudio />} />}
+				{isAdmin && (
+					<Route
+						path="/admin-audio-filter"
+						element={<AdminAudioFilter />}
+					/>
+				)}
 			</Routes>
 
 			<VoiceRecorder />

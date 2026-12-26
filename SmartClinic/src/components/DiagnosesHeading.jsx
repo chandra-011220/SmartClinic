@@ -2,7 +2,7 @@ import { useState } from "react";
 import TypeWriter from "./TypeWriter";
 const DiagnosesHeading = () => {
 	const [array, setarray] = useState([
-		"Diagnoses Today",
+		"Screenings Today",
 		"Tomorrow's Health ",
 	]);
 	return (

@@ -5,13 +5,12 @@ const multer = require("multer");
 const stream = require("stream");
 const { GridFSBucket, ObjectId } = require("mongodb");
 const userRoutes = require("./Routes/userRoutes");
-const AudioUpload = require("./Models/AudioUpload");
-const fs = require("fs");
-// const { ObjectId } = require('mongodb');
+const authController = require("./Controllers/authController");
+const globalErrorHandler = require("./Controllers/errorController");
 require("dotenv").config();
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 const DB = process.env.DATABASE;
 
 app.use(cors());
@@ -40,10 +39,17 @@ mongoose.connection.once("open", () => {
 });
 
 const storage = multer.memoryStorage();
-const upload = multer({ storage });
+const upload = multer({
+	storage,
+	limits: { fileSize: 15 * 1024 * 1024 },
+});
 
-// Upload audio endpoint
-app.post("/upload-audio", upload.single("audio"), (req, res) => {
+// Upload audio endpoint (authenticated users only)
+app.post(
+	"/upload-audio",
+	authController.protect,
+	upload.single("audio"),
+	(req, res) => {
 	try {
 		if (!req.file)
 			return res.status(400).json({ message: "No file uploaded" });
@@ -85,34 +91,32 @@ app.post("/upload-audio", upload.single("audio"), (req, res) => {
 	}
 });
 
-// List all audios with metadata - adjusted
-app.get("/audios", async (req, res) => {
-	console.log("Received request to /audios");
+// List all audios with metadata (admin only)
+app.get(
+	"/audios",
+	authController.protect,
+	authController.restrictTo("admin"),
+	async (req, res) => {
+		try {
+			const filesCol = mongoose.connection.db.collection("audioFiles.files");
+			const files = await filesCol.find({}).toArray();
 
-	try {
-		const filesCol = mongoose.connection.db.collection("audioFiles.files");
-		const files = await filesCol.find({}).toArray();
-		console.log("Files retrieved:", files.length);
+			const audios = files.map((file) => ({
+				id: file._id.toString(),
+				filename: file.filename,
+				name: file.metadata?.name || "Unknown",
+				email: file.metadata?.email || "Unknown",
+				uploadDate: file.uploadDate,
+				contentType: file.contentType,
+			}));
 
-		if (!files || files.length === 0) {
-			return res.status(404).json({ message: "No audios found" });
+			return res.status(200).json(audios);
+		} catch (err) {
+			console.error("Error fetching audios:", err);
+			return res.status(500).json({ message: "Server error" });
 		}
-
-		const audios = files.map((file) => ({
-			id: file._id.toString(),
-			filename: file.filename,
-			name: file.metadata?.name || "Unknown",
-			email: file.metadata?.email || "Unknown",
-			uploadDate: file.uploadDate,
-			contentType: file.contentType,
-		}));
-
-		return res.status(200).json(audios);
-	} catch (err) {
-		console.error("Error fetching audios:", err);
-		return res.status(500).json({ message: "Server error" });
 	}
-});
+);
 
 app.get("/audio/:id", async (req, res) => {
 	const idstr = req.params.id;
@@ -194,6 +198,7 @@ app.get("/audio/:id", async (req, res) => {
 });
 
 app.use("/", userRoutes);
+app.use(globalErrorHandler);
 
 app.listen(PORT, () => {
 	console.log(`Server running on port ${PORT}`);

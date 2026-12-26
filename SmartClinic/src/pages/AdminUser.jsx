@@ -1,15 +1,20 @@
 import { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 
 const AdminUser = () => {
 	const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+	const navigate = useNavigate();
 
 	const [users, setUsers] = useState([]);
 
 	const fetchUsers = useCallback(async () => {
 		try {
-			const res = await axios.get(`${API_BASE}/allusers`);
+			const token = sessionStorage.getItem("jwt");
+			const res = await axios.get(`${API_BASE}/allusers`, {
+				headers: token ? { Authorization: `Bearer ${token}` } : {},
+			});
 			setUsers(res.data.data.users);
 		} catch (err) {
 			console.error("Failed to fetch users:", err);
@@ -37,9 +42,7 @@ const AdminUser = () => {
 					Registered Users
 				</motion.h1>
 				<button
-					onClick={() => {
-						window.location.href = "/admin-audio";
-					}}
+					onClick={() => navigate("/admin-audio")}
 					className="inline-flex items-center gap-2 bg-[#00A0AA] hover:bg-[#008893] text-white font-medium py-2.5 px-5 rounded-lg shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A0AA] focus-visible:ring-offset-2 transition"
 				>
 					<i className="ri-mic-line text-lg" aria-hidden="true" />

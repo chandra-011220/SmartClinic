@@ -15,9 +15,13 @@ const Navbar = (props) => {
 	const isAdmin = (role && role.toLowerCase() === "admin") || adminUsersFlag;
 	// Removed unused iv and encryptedData retrievals
 	const handleLogout = () => {
-		sessionStorage.clear("jwt");
-		sessionStorage.clear("iv");
-		sessionStorage.clear("encryptedData");
+		sessionStorage.removeItem("jwt");
+		sessionStorage.removeItem("iv");
+		sessionStorage.removeItem("encryptedData");
+		sessionStorage.removeItem("role");
+		sessionStorage.removeItem("admin_users");
+		sessionStorage.removeItem("email");
+		sessionStorage.removeItem("name");
 		navigateTo("/login");
 	};
 	const scrollDown = (ref) => {
@@ -105,7 +109,7 @@ const Navbar = (props) => {
 										scrollDown(props.Servicespagesection)
 									}
 								>
-									Diagnoses
+									Screening
 								</Link>
 							</li>
 							<li className="py-2 px-3 relative hover:underline hover:text-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-md">
@@ -143,7 +147,7 @@ const Navbar = (props) => {
 									className="py-2 px-3 rounded-md bg-[#18A0A9] text-white font-medium hover:underline hover:text-white/90 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
 									onClick={handleLogout}
 								>
-									<a href="/login">Logout</a>
+									Logout
 								</button>
 							)}
 						</ul>

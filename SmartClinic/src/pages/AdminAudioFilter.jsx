@@ -10,24 +10,17 @@ const AdminAudioFilter = () => {
 	useEffect(() => {
 		const fetchAudios = async () => {
 			try {
-				const res = await axios.get(`${API_BASE}/audios`);
+				const token = sessionStorage.getItem("jwt");
+				const res = await axios.get(`${API_BASE}/audios`, {
+					headers: token ? { Authorization: `Bearer ${token}` } : {},
+				});
 				if (Array.isArray(res.data)) {
-					const audiosWithPriority = res.data.map((audio) => {
-						let priority = 0;
-						const nameLower = (audio.name || "").toLowerCase();
-						if (nameLower.includes("prudhvi")) {
-							priority = 4;
-						} else if (nameLower.includes("siddharth")) {
-							priority = 3;
-						} else if (nameLower.includes("nidhish")) {
-							priority = 2;
-						} else {
-							priority = 1;
-						}
-						return { ...audio, priority };
-					});
-					audiosWithPriority.sort((a, b) => b.priority - a.priority);
-					setAudios(audiosWithPriority);
+					const sorted = [...res.data].sort(
+						(a, b) =>
+							new Date(b.uploadDate || 0) -
+							new Date(a.uploadDate || 0)
+					);
+					setAudios(sorted);
 				} else {
 					setAudios([]);
 				}
@@ -53,7 +46,7 @@ const AdminAudioFilter = () => {
 					animate={{ scale: 1 }}
 					transition={{ duration: 0.5 }}
 				>
-					Prioritized Patient Audios
+					Recent Patient Audios
 				</motion.h1>
 			</div>
 

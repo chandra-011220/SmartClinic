@@ -29,8 +29,8 @@ const Admin = () => {
 					</div>
 
 					<p className="text-base md:text-lg text-gray-600 max-w-2xl">
-						Manage platform users, review submissions, and oversee
-						system health from one place.
+						View registered users and review patient audio
+						submissions from one place.
 					</p>
 
 					<div className="flex flex-col sm:flex-row items-center gap-4 pt-4">

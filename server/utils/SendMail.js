@@ -4,7 +4,7 @@ const Cryption=require('../utils/Cryption');
 const dotenv = require("dotenv");
 
 
-dotenv.config({ path: "./config.env" });
+dotenv.config();
 const SendMail = async (email,otp,UserName, template) => {
   try {
       
@@ -357,7 +357,7 @@ const SendMail = async (email,otp,UserName, template) => {
     }
 
     const mailOptions = {
-      from: `'SmartClinic' <${process.env.USER}>`,
+      from: `'SmartClinic' <${process.env.USER_EMAIL || process.env.USER}>`,
       to: email,
       subject,
       text,

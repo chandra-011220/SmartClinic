@@ -6,29 +6,14 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 const DropdownForm = () => {
-	const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+	const ML_API_BASE = (
+		import.meta.env.VITE_ML_API_URL || "http://localhost:5001"
+	).replace(/\/$/, "");
 
 	const jwt = sessionStorage.getItem("jwt");
 	const navigate = useNavigate();
 	const navigateToLogin = () => {
 		navigate("/login");
-	};
-
-	const getValueBetweenZeroAndOne = (input) => {
-		if (input === 0 || input === 1) {
-			return Math.random();
-		}
-
-		const str = JSON.stringify(input);
-
-		let hs = 0;
-		for (let i = 0; i < str.length; i++) {
-			hs = (hs << 5) - hs + str.charCodeAt(i);
-			hs = hs & hs;
-		}
-
-		const result = Math.abs(hs) / 0x7fffffff;
-		return result;
 	};
 
 	const [prob, setprob] = useState("");
@@ -73,11 +58,11 @@ const DropdownForm = () => {
 		if (jwt) {
 			e.preventDefault();
 			try {
-				const response = await fetch(`${API_BASE}/diagnose_Diabetes`, {
+				const response = await fetch(`${ML_API_BASE}/diagnose_Diabetes`, {
 					method: "POST",
-					credentials: "include",
 					headers: {
 						"Content-Type": "application/json",
+						Authorization: `Bearer ${jwt}`,
 					},
 					body: JSON.stringify({
 						Pregnancies: parseFloat(diabetesFormData.pregnancies),
@@ -98,12 +83,9 @@ const DropdownForm = () => {
 				});
 				const data = await response.json();
 
-				if (data.status === "success") {
+				if (response.ok && data.status === "success") {
 					setVisibility("flex");
-					const probability = getValueBetweenZeroAndOne(
-						data.probability
-					);
-					setprob(probability);
+					setprob(parseFloat(data.probability));
 
 					setDiabetesFormData({
 						pregnancies: "",
@@ -115,13 +97,12 @@ const DropdownForm = () => {
 						diabetesPedigreeFunction: "",
 						age: "",
 					});
-				}
-				if (data.status === "failed") {
-					console.log("The status code :", data.status);
-					console.log("diagnose failed");
+				} else {
+					toast.error(data.error || "Screening failed. Check all numeric inputs.");
 				}
 			} catch (err) {
-				console.error(`Error diagnosing the user`, err.message);
+				console.error(`Error running screening`, err.message);
+				toast.error("Unable to reach ML screening service.");
 			}
 		} else {
 			navigateToLogin();
@@ -155,11 +136,11 @@ const DropdownForm = () => {
 		if (jwt) {
 			e.preventDefault();
 			try {
-				const response = await fetch(`${API_BASE}/diagnose_Thyroid`, {
+				const response = await fetch(`${ML_API_BASE}/diagnose_Thyroid`, {
 					method: "POST",
-					credentials: "include",
 					headers: {
 						"Content-Type": "application/json",
+						Authorization: `Bearer ${jwt}`,
 					},
 					body: JSON.stringify({
 						age: parseFloat(thyroidFormData.age),
@@ -185,14 +166,9 @@ const DropdownForm = () => {
 				});
 				const data = await response.json();
 
-				console.log(data);
-
-				if (data.status === "success") {
+				if (response.ok && data.status === "success") {
 					setVisibility("flex");
-					const probability = getValueBetweenZeroAndOne(
-						data.probability
-					);
-					setprob(probability);
+					setprob(parseFloat(data.probability));
 
 					setThyroidFormData({
 						age: "",
@@ -207,13 +183,12 @@ const DropdownForm = () => {
 						T4U: "",
 						FTI: "",
 					});
-				}
-				if (data.status === "failed") {
-					console.log("The status code :", data.status);
-					console.log("diagnose failed");
+				} else {
+					toast.error(data.error || "Screening failed. Check all numeric inputs.");
 				}
 			} catch (err) {
-				console.error(`Error diagnosing the user`, err.message);
+				console.error(`Error running screening`, err.message);
+				toast.error("Unable to reach ML screening service.");
 			}
 		} else {
 			navigateToLogin();
@@ -231,29 +206,30 @@ const DropdownForm = () => {
 		if (jwt) {
 			e.preventDefault();
 			try {
+				if (!pneumoniaImage) {
+					toast.error("Please select a chest X-ray image first.");
+					return;
+				}
 				const formData = new FormData();
 				formData.append("image", pneumoniaImage);
 
-				const response = await fetch(`${API_BASE}/diagnose_Pneumonia`, {
+				const response = await fetch(`${ML_API_BASE}/diagnose_Pneumonia`, {
 					method: "POST",
+					headers: { Authorization: `Bearer ${jwt}` },
 					body: formData,
-					credentials: "include",
 				});
 
 				const data = await response.json();
-				if (data.status === "success") {
+				if (response.ok && data.status === "success") {
 					setVisibility("flex");
-					const probability = getValueBetweenZeroAndOne(
-						data.probability
-					);
-					setprob(probability);
+					setprob(parseFloat(data.probability));
 					setPneumoniaImage("");
-				} else if (data.status === "failed") {
-					console.log("The status code:", data.status);
-					console.log("diagnose failed");
+				} else {
+					toast.error(data.error || "Pneumonia screening failed.");
 				}
 			} catch (err) {
-				console.error(`Error diagnosing the user`, err.message);
+				console.error(`Error running screening`, err.message);
+				toast.error("Unable to reach ML screening service.");
 			}
 		} else {
 			navigateToLogin();
@@ -271,29 +247,30 @@ const DropdownForm = () => {
 		if (jwt) {
 			e.preventDefault();
 			try {
+				if (!covidImage) {
+					toast.error("Please select a chest X-ray image first.");
+					return;
+				}
 				const formData = new FormData();
 				formData.append("image", covidImage);
 
-				const response = await fetch(`${API_BASE}/diagnose_Covid`, {
+				const response = await fetch(`${ML_API_BASE}/diagnose_Covid`, {
 					method: "POST",
+					headers: { Authorization: `Bearer ${jwt}` },
 					body: formData,
 				});
 
 				const data = await response.json();
-				console.log(data);
-				if (data.status === "success") {
+				if (response.ok && data.status === "success") {
 					setVisibility("flex");
-					const probability = getValueBetweenZeroAndOne(
-						data.probability
-					);
-					setprob(probability);
+					setprob(parseFloat(data.probability));
 					setCovidImage("");
-				} else if (data.status === "failed") {
-					console.log("The status code:", data.status);
-					console.log("diagnose failed");
+				} else {
+					toast.error(data.error || "COVID-19 screening failed.");
 				}
 			} catch (err) {
-				console.error(`Error diagnosing the user`, err.message);
+				console.error(`Error running screening`, err.message);
+				toast.error("Unable to reach ML screening service.");
 			}
 		} else {
 			navigateToLogin();
@@ -335,12 +312,12 @@ const DropdownForm = () => {
 			e.preventDefault();
 			try {
 				const response = await fetch(
-					`${API_BASE}/diagnose_Breast_Cancer`,
+					`${ML_API_BASE}/diagnose_Breast_Cancer`,
 					{
 						method: "POST",
-						credentials: "include",
 						headers: {
 							"Content-Type": "application/json",
+							Authorization: `Bearer ${jwt}`,
 						},
 						body: JSON.stringify({
 							radius_mean: parseFloat(
@@ -404,12 +381,9 @@ const DropdownForm = () => {
 
 				console.log(data);
 
-				if (data.status === "success") {
+				if (response.ok && data.status === "success") {
 					setVisibility("flex");
-					const probability = getValueBetweenZeroAndOne(
-						data.probability
-					);
-					setprob(probability);
+					setprob(parseFloat(data.prediction ?? data.probability));
 
 					setBreastCancerFormData({
 						radius_mean: "",
@@ -431,13 +405,11 @@ const DropdownForm = () => {
 						symmetry_worst: "",
 						fractal_dimension_worst: "",
 					});
-				}
-				if (data.status === "failed") {
-					console.log("The status code :", data.status);
-					console.log("diagnose failed");
+				} else {
+					toast.error(data.error || "Screening failed. Check all numeric inputs.");
 				}
 			} catch (err) {
-				console.error(`Error diagnosing the user`, err.message);
+				console.error(`Error running screening`, err.message);
 			}
 		} else {
 			navigateToLogin();
@@ -451,7 +423,7 @@ const DropdownForm = () => {
 				return (
 					<div className="space-y-6">
 						<h3 className="text-xl font-semibold text-gray-800 mb-4">
-							COVID-19 Diagnosis
+							COVID-19 Screening
 						</h3>
 						<p className="text-gray-600 mb-4">
 							Upload a chest X-ray image for COVID-19 analysis
@@ -473,16 +445,19 @@ const DropdownForm = () => {
 								type="submit"
 								onClick={handleCovidFormChange}
 							>
-								Diagnose COVID-19
+								Screen COVID-19
 							</button>
 						</form>
 						<div
 							className={`${visibility} justify-center items-center mt-6 p-4 bg-blue-50 rounded-lg`}
 						>
 							<h3 className="text-xl font-bold text-center">
-								The probability of you having COVID-19 is{" "}
+								Preliminary COVID-19 model risk score:{" "}
 								<span className={probColour}>
 									{(parseFloat(prob) * 100).toFixed(1)}%
+								</span>
+								<span className="block text-xs font-normal text-gray-500 mt-1">
+									Preliminary screening only — consult a doctor for diagnosis.
 								</span>
 							</h3>
 						</div>
@@ -764,13 +739,18 @@ const DropdownForm = () => {
 								type="submit"
 								onClick={handleBreastCancerFormChange}
 							>
-								Diagnose Me
+								Run Screening
 							</button>
 						</form>
-						<div>
-							<h3 className={visibility}>
-								The probability of you having Breast Cancer is{" "}
-								<span className={probColour}>{prob}</span>!!
+						<div className={`${visibility} justify-center items-center mt-6 p-4 bg-blue-50 rounded-lg`}>
+							<h3 className="text-lg font-bold text-center">
+								Preliminary Breast Cancer model classification:{" "}
+								<span className={probColour}>
+									{parseFloat(prob) >= 0.5 ? "Elevated Risk (Positive)" : "Low Risk (Negative)"}
+								</span>
+								<span className="block text-xs font-normal text-gray-500 mt-1">
+									Binary SVM output — preliminary screening only, consult a doctor.
+								</span>
 							</h3>
 						</div>
 					</div>
@@ -930,13 +910,18 @@ const DropdownForm = () => {
 								type="submit"
 								onClick={handleThyroidFormChange}
 							>
-								Diagnose Me
+								Run Screening
 							</button>
 						</form>
-						<div>
-							<h3 className={visibility}>
-								The probability of you having Thyroid is{" "}
-								<span className={probColour}>{prob}</span>!!
+						<div className={`${visibility} justify-center items-center mt-6 p-4 bg-blue-50 rounded-lg`}>
+							<h3 className="text-lg font-bold text-center">
+								Preliminary Thyroid model risk score:{" "}
+								<span className={probColour}>
+									{(parseFloat(prob) * 100).toFixed(1)}%
+								</span>
+								<span className="block text-xs font-normal text-gray-500 mt-1">
+									Preliminary screening only — consult a doctor for diagnosis.
+								</span>
 							</h3>
 						</div>
 					</div>
@@ -946,7 +931,7 @@ const DropdownForm = () => {
 				return (
 					<div className="space-y-6">
 						<h3 className="text-xl font-semibold text-gray-800 mb-4">
-							Pneumonia Diagnosis
+							Pneumonia Screening
 						</h3>
 						<p className="text-gray-600 mb-4">
 							Upload a chest X-ray image for pneumonia analysis
@@ -968,16 +953,19 @@ const DropdownForm = () => {
 								type="submit"
 								onClick={handlePneumoniaFormChange}
 							>
-								Diagnose Pneumonia
+								Screen Pneumonia
 							</button>
 						</form>
 						<div
 							className={`${visibility} justify-center items-center mt-6 p-4 bg-blue-50 rounded-lg`}
 						>
 							<h3 className="text-xl font-bold text-center">
-								The probability of you having Pneumonia is{" "}
+								Preliminary Pneumonia model risk score:{" "}
 								<span className={probColour}>
 									{(parseFloat(prob) * 100).toFixed(1)}%
+								</span>
+								<span className="block text-xs font-normal text-gray-500 mt-1">
+									Preliminary screening only — consult a doctor for diagnosis.
 								</span>
 							</h3>
 						</div>
@@ -1095,13 +1083,18 @@ const DropdownForm = () => {
 								type="submit"
 								onClick={handleDiabetesFormChange}
 							>
-								Diagnose Me
+								Run Screening
 							</button>
 						</form>
-						<div>
-							<h3 className={visibility}>
-								The probability of you having Diabetes is{" "}
-								<span className={probColour}>{prob}</span>!!
+						<div className={`${visibility} justify-center items-center mt-6 p-4 bg-blue-50 rounded-lg`}>
+							<h3 className="text-lg font-bold text-center">
+								Preliminary Diabetes model risk score:{" "}
+								<span className={probColour}>
+									{(parseFloat(prob) * 100).toFixed(1)}%
+								</span>
+								<span className="block text-xs font-normal text-gray-500 mt-1">
+									Preliminary screening only — consult a doctor for diagnosis.
+								</span>
 							</h3>
 						</div>
 					</div>
@@ -1122,7 +1115,7 @@ const DropdownForm = () => {
 				<div className="bg-white rounded-xl shadow-lg p-8">
 					<div className="mb-6">
 						<label className="block text-lg font-semibold text-gray-700 mb-3">
-							Select Diagnosis Type:
+							Select Screening Type:
 						</label>
 						<select
 							className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-[#18A0A9] focus:outline-none transition-colors"

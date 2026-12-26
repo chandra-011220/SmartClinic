@@ -1,4 +1,3 @@
-import About from "./About";
 import { useNavigate } from "react-router-dom";
 
 const Home = (props) => {
@@ -53,9 +52,9 @@ const Home = (props) => {
 							Starts Here
 						</h1>
 						<p className="text-lg md:text-xl text-gray-600 max-w-lg mx-auto lg:mx-0 leading-relaxed">
-							Experience personalized healthcare with our
-							AI-powered diagnosis tools and expert medical
-							guidance.
+							Get quick preliminary health screenings with machine
+							learning models and find nearby hospitals when you
+							need real medical care.
 						</p>
 					</div>
 
@@ -65,7 +64,7 @@ const Home = (props) => {
 							className="group bg-[#00A0AA] hover:bg-[#008A94] text-white font-semibold px-8 py-4 rounded-xl text-lg transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-[#00A0AA]/30"
 						>
 							<span className="flex items-center justify-center gap-2">
-								Discover More
+								Start Screening
 								<svg
 									className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300"
 									fill="none"
@@ -87,24 +86,13 @@ const Home = (props) => {
 						>
 							<span className="flex items-center justify-center gap-2">
 								Learn More
-								{/* <svg 
-                                    className="w-5 h-5 transition-transform duration-300" 
-                                    fill="none" 
-                                    stroke="currentColor" 
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                                </svg> */}
 							</span>
 						</button>
 					</div>
 
 					{/* Trust indicators */}
 					<div className="pt-8 border-t border-gray-200">
-						<p className="text-sm text-gray-500 mb-4">
-							Trusted by thousands of patients
-						</p>
-						<div className="flex justify-center lg:justify-start space-x-6 text-gray-400">
+						<div className="flex flex-wrap justify-center lg:justify-start gap-6 text-gray-600">
 							<div className="flex items-center space-x-2">
 								{/* Tick mark sign */}
 								<div className="w-8 h-8 bg-[#00A0AA] rounded-full flex items-center justify-center">
@@ -122,7 +110,7 @@ const Home = (props) => {
 								</div>
 
 								<span className="text-sm font-medium">
-									AI-Powered
+									ML-Powered
 								</span>
 							</div>
 							<div className="flex items-center space-x-2">
@@ -140,7 +128,7 @@ const Home = (props) => {
 									</svg>
 								</div>
 								<span className="text-sm font-medium">
-									Secure
+									5 Conditions
 								</span>
 							</div>
 							<div className="flex items-center space-x-2">
@@ -158,7 +146,7 @@ const Home = (props) => {
 									</svg>
 								</div>
 								<span className="text-sm font-medium">
-									24/7 Available
+									Nearby Hospitals
 								</span>
 							</div>
 						</div>

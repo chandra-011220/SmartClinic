@@ -10,65 +10,25 @@ const Footer = (props) => {
 		navigate("/hospitals");
 	};
 
-	const [diagnoseDetails, setdiagnoseDetails] = useState([
-		{ name: "Covid-19", link: "#" },
-		{ name: "Breast-Cancer", link: "#" },
-		{ name: "Pneumonia", link: "#" },
-		{ name: "Diabetes", link: "#" },
+	const [diagnoseDetails] = useState([
+		{ name: "COVID-19", link: "/diagnoses" },
+		{ name: "Pneumonia", link: "/diagnoses" },
+		{ name: "Diabetes", link: "/diagnoses" },
+		{ name: "Thyroid", link: "/diagnoses" },
+		{ name: "Breast Cancer", link: "/diagnoses" },
 	]);
-	const [healthCheckUp, setHealthCheckUp] = useState([
-		{
-			name: "Woman Health",
-			link: "#",
-		},
-		{
-			name: "Cancer Screening",
-			link: "#",
-		},
-		{
-			name: "Cardiac Health",
-			link: "#",
-		},
-		{
-			name: "MRI Checkup",
-			link: "#",
-		},
+	const [healthCheckUp] = useState([
+		{ name: "ML Screening", link: "/diagnoses" },
+		{ name: "Nearby Hospitals", link: "/hospitals" },
+		{ name: "Contact Us", link: "#ConnectWithUs" },
 	]);
-	const [departments, setDepartments] = useState([
-		{
-			name: "General",
-			link: "#",
-		},
-		{
-			name: "Dermatology",
-			link: "#",
-		},
-		{
-			name: "Cardiology",
-			link: "#",
-		},
-		{
-			name: "Cancer",
-			link: "#",
-		},
+	const [departments] = useState([
+		{ name: "Sign Up", link: "/signup" },
+		{ name: "Login", link: "/login" },
 	]);
-	const [socials, setSocials] = useState([
-		{
-			name: "Instagram",
-			link: "#",
-		},
-		{
-			name: "Linkedin",
-			link: "#",
-		},
-		{
-			name: "Facebook",
-			link: "#",
-		},
-		{
-			name: "Twitter",
-			link: "#",
-		},
+	const [socials] = useState([
+		{ name: "Preliminary Only", link: "#About" },
+		{ name: "Not Medical Advice", link: "#About" },
 	]);
 
 	const handleFocus = () => {
@@ -101,7 +61,7 @@ const Footer = (props) => {
 							alt=""
 							className="mr-[18px]"
 						/>
-						Take an appointment
+						Find Hospitals
 					</button>
 					<button
 						className="flex border-[1px] border-[#FFFFFF] p-[10px] rounded-xl py-[15px] my-[10px] "
@@ -116,7 +76,7 @@ const Footer = (props) => {
 					</button>
 				</div>
 				<div className="m-[20px]">
-					<p className="font-semibold text-[20px]">DIAGNOSES</p>
+					<p className="font-semibold text-[20px]">SCREENING</p>
 					<ul>
 						<Mapper
 							list={diagnoseDetails}
@@ -126,7 +86,7 @@ const Footer = (props) => {
 					</ul>
 				</div>
 				<div className="m-[20px]">
-					<p className="font-semibold text-[20px]">HEALTH CHECKUP</p>
+					<p className="font-semibold text-[20px]">FEATURES</p>
 					<ul>
 						<Mapper
 							list={healthCheckUp}
@@ -136,7 +96,7 @@ const Footer = (props) => {
 					</ul>
 				</div>
 				<div className="m-[20px]">
-					<p className="font-semibold text-[20px]">DEPARTMENTS</p>
+					<p className="font-semibold text-[20px]">ACCOUNT</p>
 					<ul>
 						<Mapper
 							list={departments}
@@ -146,7 +106,7 @@ const Footer = (props) => {
 					</ul>
 				</div>
 				<div className="m-[20px]">
-					<p className="font-semibold text-[20px]">CONTACT US</p>
+					<p className="font-semibold text-[20px]">DISCLAIMER</p>
 					<ul>
 						<Mapper
 							list={socials}

@@ -29,13 +29,26 @@ const userSchema = new mongoose.Schema({
       message: 'passwords are not same',
     },
   },
+  role: {
+    type: String,
+    enum: ['user', 'admin'],
+    default: 'user',
+  },
+  resetOtpHash: {
+    type: String,
+    select: false,
+  },
+  resetOtpExpires: {
+    type: Date,
+    select: false,
+  },
 });
 
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
 
   this.password = await bcrypt.hash(this.password, 12);
-  this.passwordConfirm = await bcrypt.hash(this.passwordConfirm, 12);
+  this.passwordConfirm = undefined;
   next();
 });
 

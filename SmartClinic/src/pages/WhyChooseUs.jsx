@@ -10,24 +10,24 @@ const WhyChooseUs = (props) => {
 		navigate("/hospitals");
 	};
 	
-	const [points, setPoints] = useState([
+	const [points] = useState([
 		{
-			point: "Safety First Quality Must",
+			point: "5 ML Screening Models",
 		},
 		{
-			point: "Patient-Centric Approach",
+			point: "Nearby Hospital Search",
 		},
 		{
-			point: "Focused Leadership",
+			point: "Graceful Fallback Directory",
 		},
 		{
-			point: "Cutting-Edge Technology",
+			point: "Audio Symptom Notes",
 		},
 		{
-			point: "Transparent Pricing",
+			point: "Fast Web Interface",
 		},
 		{
-			point: "Coordinated Care",
+			point: "Clear Medical Disclaimers",
 		},
 	]);
 	
@@ -54,11 +54,6 @@ const WhyChooseUs = (props) => {
 						<div className="flex justify-center lg:justify-start">
 							<div className="relative">
 								<div className="bg-gradient-to-br from-[#FFC567] to-[#FFB84D] w-80 sm:w-96 h-32 rounded-3xl shadow-lg"></div>
-								{/* <img
-									src="assets/image 36.svg"
-									alt="Healthcare professional"
-									className="absolute top-0 left-8 sm:left-12 w-72 sm:w-80 h-auto object-contain transform -translate-y-16"
-								/> */}
 							</div>
 						</div>
 						<div className="text-center lg:text-left max-w-xl mx-auto lg:mx-0 pt-8">
@@ -67,8 +62,10 @@ const WhyChooseUs = (props) => {
 									<TypeWriter array={array} />
 								</h3>
 								<p className="text-lg md:text-xl text-gray-600 leading-relaxed">
-									We are committed to providing exceptional healthcare services with compassion, 
-									innovation, and excellence.
+									Built to make preliminary health risk checks
+									simple and help you quickly connect with
+									nearby hospitals when you need professional
+									care.
 								</p>
 							</div>
 							
@@ -78,7 +75,7 @@ const WhyChooseUs = (props) => {
 									onClick={navigateToHospitals}
 								>
 									<span className="flex items-center gap-2">
-										Take An Appointment
+										Find Nearby Hospitals
 										<svg 
 											className="w-5 h-5" 
 											fill="none" 

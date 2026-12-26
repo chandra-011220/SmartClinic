@@ -11,7 +11,7 @@ const ForgotPassword = () => {
 		navigate("/changePass");
 	};
 	const [userEmail, setUserEmail] = useState("");
-	const [otp, setOtp] = useState("");
+	const [verifiedEmail, setVerifiedEmail] = useState("");
 	const [userOtp, setUserOtp] = useState("");
 	const [otpVisibility, setOtpVisibility] = useState("hidden");
 	const [emailVisibility, setEmailVisibility] = useState("block my-[20px]");
@@ -26,7 +26,6 @@ const ForgotPassword = () => {
 		try {
 			const response = await fetch(`${API_BASE}/forgotPassword`, {
 				method: "POST",
-				credentials: "include",
 				headers: {
 					"Content-Type": "application/json",
 				},
@@ -35,35 +34,46 @@ const ForgotPassword = () => {
 				}),
 			});
 			const data = await response.json();
-			if (data.status === "success") {
-				toast.success("OTP sent successfully!!");
+			if (response.ok && data.status === "success") {
+				toast.success("OTP sent to your email!!");
+				setVerifiedEmail(userEmail);
 				setOtpVisibility("block my-[20px]");
 				setEmailVisibility("hidden");
-				setOtp(data.data.otp);
 				setUserEmail("");
-				sessionStorage.setItem(
-					"encryptedData",
-					data.data.user_id.encryptedData
-				);
-			}
-			if (!response.ok) {
-				console.log("The status code :", response.status);
-
-				const errorData = await response.json();
-				throw new Error(errorData.error);
+			} else {
+				toast.error(data.message || "Could not send OTP.");
 			}
 		} catch (err) {
-			console.error(`Error signing in the user`, err.message);
+			console.error(`Error requesting OTP:`, err.message);
+			toast.error("Unable to reach server.");
 		}
 	};
-	const handleVerifyOtp = () => {
-		if (otp == userOtp) {
-			setOtpVisibility("hidden");
-			setOtp("");
-			setEmailVisibility("block my-[20px]");
-			navigateToChangePassword();
-		} else {
-			toast.error("Otps didnt match,Try again!!");
+	const handleVerifyOtp = async (e) => {
+		e.preventDefault();
+		try {
+			const response = await fetch(`${API_BASE}/verifyOtp`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					email: verifiedEmail,
+					otp: userOtp,
+				}),
+			});
+			const data = await response.json();
+			if (response.ok && data.status === "success") {
+				sessionStorage.setItem("resetToken", data.data.resetToken);
+				sessionStorage.setItem("encryptedData", data.data.encryptedData);
+				setOtpVisibility("hidden");
+				setEmailVisibility("block my-[20px]");
+				navigateToChangePassword();
+			} else {
+				toast.error(data.message || "Invalid or expired OTP.");
+			}
+		} catch (err) {
+			console.error("Error verifying OTP:", err.message);
+			toast.error("Unable to verify OTP.");
 		}
 	};
 	return (

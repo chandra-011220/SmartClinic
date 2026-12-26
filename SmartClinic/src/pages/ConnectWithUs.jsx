@@ -35,6 +35,7 @@ const ConnectWithUs = (props) => {
 						method: "POST",
 						headers: {
 							"Content-Type": "application/json",
+							Authorization: `Bearer ${jwt}`,
 						},
 						body: JSON.stringify({
 							name: name,
@@ -53,7 +54,7 @@ const ConnectWithUs = (props) => {
 					console.log("The status code :", response.status);
 					console.log("message sending failed");
 					if (response.status === 401) {
-						console.log("passwords doesn't match");
+						console.log("Unauthorized");
 					}
 					const errorData = await response.json();
 					throw new Error(errorData.error);

@@ -70,9 +70,9 @@ exports.deleteUser = async (req, res) => {
     });
   } catch (err) {
     console.log("unable to delete user");
-    res.status(200).json({
-      status: "success",
-      message: err,
+    res.status(500).json({
+      status: "error",
+      message: err.message || "Unable to delete user",
     });
   }
 };
