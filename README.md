@@ -6,11 +6,6 @@ A full-stack preliminary health screening and nearby hospital finder built with 
 
 ---
 
-### Setup & Demo
-> Previously deployed on Vercel and Render (currently offline to avoid idle server and API billing costs). See **Getting Started** below to run locally.
-
----
-
 ## 🌟 Features
 
 ### 🤖 ML-Based Preliminary Screening
