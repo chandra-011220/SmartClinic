@@ -4,11 +4,6 @@ Introducing a cutting-edge medical diagnostic website that harnesses the power o
 
 ---
 
-### 🌐 Live Demo: [SmartClinic Frontend](https://smartclinic.vercel.app/)
-### 💻 Backend: [SmartClinic Backend](https://smartclinic-kd8h.onrender.com)
-
----
-
 ## 🌟 Features
 
 ### 🤖 ML-Based Medical Diagnoses
